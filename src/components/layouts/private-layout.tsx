@@ -2,12 +2,14 @@ import { HiOutlineLogout, HiOutlineUser } from 'react-icons/hi'
 import { Outlet, useNavigate } from 'react-router-dom'
 
 import { Button } from '@/components/ui/button'
+import { useAuthStore } from '@/store/auth.store'
 
 const PrivateLayout = () => {
   const navigate = useNavigate()
+  const { clearAuth, user } = useAuthStore()
 
   const handleLogout = () => {
-    localStorage.removeItem('access_token')
+    clearAuth()
     void navigate('/auth')
   }
 
@@ -19,7 +21,7 @@ const PrivateLayout = () => {
           <div className="flex items-center gap-3">
             <div className="text-muted-foreground flex items-center gap-2 text-sm">
               <HiOutlineUser className="h-4 w-4" />
-              <span>Usuario</span>
+              <span>{user?.firstName}</span>
             </div>
             <Button variant="ghost" size="sm" onClick={handleLogout}>
               <HiOutlineLogout className="mr-1 h-4 w-4" />

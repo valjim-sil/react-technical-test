@@ -2,6 +2,7 @@ import type { UseMutationResult, UseQueryResult } from '@tanstack/react-query'
 import { useMutation, useQuery } from '@tanstack/react-query'
 
 import apiClient from '@/lib/api-client'
+import { useAuthStore } from '@/store/auth.store'
 import type {
   AuthUser,
   LoginRequest,
@@ -33,6 +34,8 @@ const useGetMe = (): UseQueryResult<AuthUser> => {
 }
 
 const useLogin = (): UseMutationResult<LoginResponse, Error, LoginRequest> => {
+  const { setAuth } = useAuthStore()
+
   return useMutation({
     mutationFn: async (data: LoginRequest): Promise<LoginResponse> => {
       const response = await apiClient.post<LoginResponse>('/auth/login', {
@@ -42,7 +45,8 @@ const useLogin = (): UseMutationResult<LoginResponse, Error, LoginRequest> => {
       return response.data
     },
     onSuccess: (data) => {
-      localStorage.setItem('access_token', data.accessToken)
+      const { accessToken, ...user } = data
+      setAuth(user, accessToken)
     },
   })
 }
